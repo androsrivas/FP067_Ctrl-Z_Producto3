@@ -17,7 +17,7 @@ La aplicación consta de tres pantallas conectadas mediante un *Stack* de navega
 - **Detalle:** todos los datos del jugador seleccionado; la foto se puede ampliar al pulsarla.
 - **Multimedia:** reproductor del vídeo del jugador (URL almacenada en Firebase) con botones de interacción.
 
-La cabecera de navegación muestra el título de cada pantalla, el botón de volver atrás y un botón para regresar al inicio.
+La cabecera de navegación muestra el título de cada pantalla, el icono de volver atrás y un botón para regresar al inicio. Entre pantallas solo se pasa `{ firebaseId }`.
 
 ### Decisiones técnicas
 
