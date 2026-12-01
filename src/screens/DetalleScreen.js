@@ -1,12 +1,20 @@
-import { View, Text, StyleSheet } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  Image,
+  TouchableOpacity
+} from 'react-native';
 
-export default function DetalleScreen({ route }) {
+export default function DetalleScreen({ route, navigation }) {
   const { jugador } = route.params;
 
   return (
     <View style={styles.container}>
       <View style={styles.card}>
-        <View style={styles.avatar} />
+        <Image
+        source={{ uri: jugador.foto }}
+        style={styles.avatar} />
 
         <Text style={styles.dorsal}>
           DORSAL {jugador.dorsal}
@@ -77,11 +85,26 @@ export default function DetalleScreen({ route }) {
         <View style={styles.separador} />
 
         <Text style={styles.bio}>
-          Jugador destacado del primer equipo.
-          Especialista en dirección de juego y toma de decisiones.
+        {jugador.biografia}
+       </Text>
+
+       <TouchableOpacity
+  style={styles.boton}
+  onPress={() =>
+    navigation.navigate('Multimedia', {
+      jugador: jugador
+    })
+  }
+>
+       <Text style={styles.textoBoton}>
+        Ver multimedia
         </Text>
+        </TouchableOpacity>
       </View>
     </View>
+    
+    
+    
   );
 }
 
@@ -174,4 +197,17 @@ const styles = StyleSheet.create({
     color: '#64748B',
     lineHeight: 22,
   },
+  boton: {
+  backgroundColor: '#F97316',
+  padding: 10,
+  borderRadius: 8,
+  alignItems: 'center',
+  marginTop: 20,
+},
+
+textoBoton: {
+  color: '#FFFFFF',
+  fontWeight: 'bold',
+},
+
 });
