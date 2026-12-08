@@ -4,6 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import ListadoScreen from './src/screens/ListadoScreen';
 import DetalleScreen from './src/screens/DetalleScreen';
 import MultimediaScreen from './src/screens/MultimediaScreen';
+import HomeButton from './src/components/HomeButton';
 
 const Stack = createNativeStackNavigator();
 
@@ -19,7 +20,7 @@ export default function App() {
           headerTitleStyle: {
             fontWeight: 'bold',
           },
-          headerBackTitleVisible: false,
+          headerBackTitleVisible: 'minimal',
         }}
       >
         <Stack.Screen
@@ -35,6 +36,7 @@ export default function App() {
           component={DetalleScreen}
           options={{
             title: 'Detalle del jugador',
+            headerRight: ({ tintColor }) => <HomeButton tintColor={tintColor} />,
           }}
         />
 
@@ -43,6 +45,7 @@ export default function App() {
           component={MultimediaScreen}
           options={{
             title: 'En la cancha',
+            headerRight: ({ tintColor }) => <HomeButton tintColor={tintColor} />,
           }}
         />
       </Stack.Navigator>
