@@ -12,9 +12,16 @@ import {
 
 import { getPlayer } from '../services/players';
 
-export default function DetalleScreen({ route }) {
+export default function DetalleScreen({ route, navigation }) {
   // Recibimos el identificador desde la navegación.
-  const firebaseId = route?.params?.firebaseId;
+
+const jugadorRecibido = route?.params?.jugador;
+
+const firebaseId =
+  route?.params?.firebaseId ??
+  jugadorRecibido?.firebaseId ??
+  jugadorRecibido?.id;
+
 
   // Estados de la pantalla.
   const [player, setPlayer] = useState(null);
@@ -141,12 +148,28 @@ export default function DetalleScreen({ route }) {
           {player.biografia || 'Sin biografía disponible.'}
         </Text>
 
-        <Text style={styles.sectionTitle}>Multimedia</Text>
-        <InfoRow label="Vídeo" value={player.videoUrl || 'No disponible'} />
+    
+<Text style={styles.sectionTitle}>Multimedia</Text>
 
-        <Text style={styles.firebaseId}>
-          ID Firebase: {player.firebaseId}
-        </Text>
+<Pressable
+  style={styles.multimediaButton}
+  onPress={() =>
+    navigation.navigate('Multimedia', {
+      jugador: player,
+    })
+  }
+  accessibilityRole="button"
+  accessibilityLabel="Ver multimedia del jugador"
+>
+  <Text style={styles.multimediaButtonText}>
+    Ver multimedia
+  </Text>
+</Pressable>
+
+<Text style={styles.firebaseId}>
+  ID Firebase: {player.firebaseId}
+</Text>
+
       </View>
 
       <Modal
@@ -338,6 +361,19 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#475569',
     lineHeight: 23,
+  },
+  multimediaButton: {
+    backgroundColor: '#ff7417',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  multimediaButtonText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
   },
   firebaseId: {
     marginTop: 24,
