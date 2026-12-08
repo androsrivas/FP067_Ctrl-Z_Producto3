@@ -20,7 +20,7 @@ export default function App() {
           headerTitleStyle: {
             fontWeight: 'bold',
           },
-          headerBackTitleVisible: 'minimal',
+          headerBackButtonDisplayMode: 'minimal',
         }}
       >
         <Stack.Screen
