@@ -147,7 +147,7 @@ export default function DetalleScreen({ route, navigation }) {
         <Text style={styles.sectionTitle}>Multimedia</Text>
 
         <Pressable
-          style={styles.multimediaButton}
+          style={({ pressed }) => [styles.multimediaButton, pressed && styles.botonPulsado]}
           onPress={() =>
             navigation.navigate('Multimedia', {
               jugador: player,
@@ -364,6 +364,9 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 15,
     fontWeight: "700",
+  },
+  botonPulsado: {
+    opacity: 0.7
   },
   center: {
     flex: 1,
