@@ -1,7 +1,28 @@
-
 import { View, Text, StyleSheet, Pressable, ScrollView } from 'react-native';
 import { VideoView, useVideoPlayer } from 'expo-video';
 import { useEvent } from 'expo';
+import { SymbolView } from 'expo-symbols';
+
+const ICONOS = {
+  retroceder: { ios: 'gobackward.10', android: 'replay_10', web: 'replay_10' },
+  reproducir: { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' },
+  pausar: { ios: 'pause.fill', android: 'pause', web: 'pause' },
+  avanzar: { ios: 'goforward.10', android: 'forward_10', web: 'forward_10'  },
+  reiniciar: { ios: 'arrow.counterclockwise', android: 'replay', web: 'replay'  },
+};
+
+function BotonControl({ icono, onPress, accessibilityLabel }) {
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.boton, pressed && styles.botonPulsado]}
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel}
+    >
+      <SymbolView name={icono} tintColor="#FFFFFF" size={28}/>
+    </Pressable>
+  );
+}
 
 export default function MultimediaScreen({ route }) {
   const { jugador } = route.params;
@@ -17,6 +38,8 @@ export default function MultimediaScreen({ route }) {
   const alternarReproduccion = () => {
     if (isPlaying) {
       player.pause();
+    } else if (player.duration > 0 && player.currentTime >= player.duration) {
+      player.replay();
     } else {
       player.play();
     }
@@ -32,47 +55,35 @@ export default function MultimediaScreen({ route }) {
       <VideoView
         style={styles.videoContainer}
         player={player}
-        allowsFullscreen
+        fullscreenOptions={{ enable: true }}
         allowsPictureInPicture
         nativeControls={false}
       />
 
       <View style={styles.controles}>
-        <Pressable
-          style={styles.boton}
+        <BotonControl
+          icono={ICONOS.retroceder}
           onPress={() => player.seekBy(-10)}
-          accessibilityLabel="Retroceder 10 segundos"
-        >
-          <Text style={styles.icono}>↶</Text>
-          <Text style={styles.etiqueta}>10 s</Text>
-        </Pressable>
+          accessibilityLabel="Retrodecer 10 segundos"
+        />
 
-        <Pressable
-          style={styles.boton}
+        <BotonControl
+          icono={isPlaying ? ICONOS.pausar : ICONOS.reproducir}
           onPress={alternarReproduccion}
           accessibilityLabel={isPlaying ? 'Pausar' : 'Reproducir'}
-        >
-          <Text style={styles.icono}>
-            {isPlaying ? 'Ⅱ' : '▶'}
-          </Text>
-        </Pressable>
+        />
 
-        <Pressable
-          style={styles.boton}
+        <BotonControl
+          icono={ICONOS.avanzar}
           onPress={() => player.seekBy(10)}
           accessibilityLabel="Avanzar 10 segundos"
-        >
-          <Text style={styles.icono}>↷</Text>
-          <Text style={styles.etiqueta}>10 s</Text>
-        </Pressable>
+        />
 
-        <Pressable
-          style={styles.boton}
+        <BotonControl
+          icono={ICONOS.reiniciar}
           onPress={() => player.replay()}
           accessibilityLabel="Reiniciar vídeo"
-        >
-          <Text style={styles.icono}>↻</Text>
-        </Pressable>
+        />
       </View>
 
       <Text style={styles.nombre}>{jugador.nombre}</Text>
