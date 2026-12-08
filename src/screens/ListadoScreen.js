@@ -24,10 +24,10 @@ export default function ListadoScreen({ navigation }) {
         collection(db, "players")
       );
 
-      const listaJugadores = querySnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      }));
+    const listaJugadores = querySnapshot.docs.map(doc => ({
+  ...doc.data(),
+  firebaseId: doc.id,
+}));
 
       setJugadores(listaJugadores);
 
@@ -91,7 +91,7 @@ const renderJugador = ({ item }) => {
 
       <FlatList
         data={jugadores}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.firebaseId}
         renderItem={renderJugador}
       />
     </View>

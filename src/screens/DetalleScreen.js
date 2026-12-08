@@ -1,213 +1,433 @@
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
+  ActivityIndicator,
   Image,
-  TouchableOpacity
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
 } from 'react-native';
 
+import { getPlayer } from '../services/players';
+
 export default function DetalleScreen({ route, navigation }) {
-  const { jugador } = route.params;
+  // Recibimos el identificador desde la navegación.
+
+const jugadorRecibido = route?.params?.jugador;
+
+const firebaseId =
+  route?.params?.firebaseId ??
+  jugadorRecibido?.firebaseId ??
+  jugadorRecibido?.id;
+
+
+  // Estados de la pantalla.
+  const [player, setPlayer] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [zoomVisible, setZoomVisible] = useState(false);
+
+  // Consultamos Firebase cuando cambia el jugador.
+  useEffect(() => {
+    let active = true;
+
+    async function loadPlayer() {
+      setLoading(true);
+      setError(null);
+      setPlayer(null);
+
+      try {
+        const data = await getPlayer(firebaseId);
+
+        if (active) {
+          setPlayer(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message || 'Error al cargar el jugador.');
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    }
+
+    loadPlayer();
+
+    // Evitamos actualizar estados de una pantalla desmontada.
+    return () => {
+      active = false;
+    };
+  }, [firebaseId]);
+
+  if (loading) {
+    return (
+      <View style={styles.center}>
+        <ActivityIndicator size="large" color="#ff7417" />
+        <Text style={styles.message}>Cargando jugador...</Text>
+      </View>
+    );
+  }
+
+  if (error || !player) {
+    return (
+      <View style={styles.center}>
+        <Text style={styles.error}>
+          {error || 'No se ha encontrado el jugador.'}
+        </Text>
+      </View>
+    );
+  }
+
+  const fullName = `${player.nombre || ''} ${player.apellidos || ''}`.trim();
 
   return (
-    <View style={styles.container}>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+    >
       <View style={styles.card}>
-        <Image
-        source={{ uri: jugador.foto }}
-        style={styles.avatar} />
-
-        <Text style={styles.dorsal}>
-          DORSAL {jugador.dorsal}
-        </Text>
-
-        <Text style={styles.nombre}>
-          {jugador.nombre}
-        </Text>
-
-        <Text style={styles.posicion}>
-          {jugador.posicion}
-        </Text>
-
-        <View style={styles.separador} />
-
-        <View style={styles.grid}>
-          <View>
-            <Text style={styles.label}>Edad</Text>
-            <Text style={styles.valor}>
-              {jugador.edad} años
-            </Text>
+        <View style={styles.header}>
+          <View style={styles.headerText}>
+            <Text style={styles.title}>Detalle del jugador</Text>
+            <Text style={styles.subtitle}>EQUIPO BASKET</Text>
           </View>
 
-          <View>
-            <Text style={styles.label}>Altura</Text>
-            <Text style={styles.valor}>
-              {jugador.altura}
-            </Text>
-          </View>
-
-          <View>
-            <Text style={styles.label}>Nacionalidad</Text>
-            <Text style={styles.valor}>
-              {jugador.nacionalidad}
-            </Text>
+          <View style={styles.dorsalBadge}>
+            <Text style={styles.dorsalText}>#{player.dorsal ?? '-'}</Text>
           </View>
         </View>
 
-        <View style={styles.separador} />
-
-        <Text style={styles.tituloBloque}>
-          Promedios por partido
-        </Text>
-
-        <View style={styles.estadisticas}>
-          <View style={styles.stat}>
-            <Text style={styles.numero}>
-              {jugador.puntos}
+        {player.foto ? (
+          <Pressable
+            onPress={() => setZoomVisible(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Ampliar fotografía del jugador"
+          >
+            <Image
+              source={{ uri: player.foto }}
+              style={styles.photo}
+              resizeMode="cover"
+            />
+            <Text style={styles.zoomHint}>
+              Pulsa la imagen para ampliarla
             </Text>
-            <Text style={styles.label}>Puntos</Text>
+          </Pressable>
+        ) : (
+          <View style={styles.noPhoto}>
+            <Text style={styles.message}>Sin fotografía</Text>
           </View>
+        )}
 
-          <View style={styles.stat}>
-            <Text style={styles.numero}>
-              {jugador.asistencias}
-            </Text>
-            <Text style={styles.label}>Asistencias</Text>
-          </View>
+        <Text style={styles.playerName}>{fullName}</Text>
+        <Text style={styles.position}>{player.posicion || '-'}</Text>
 
-          <View style={styles.stat}>
-            <Text style={styles.numero}>
-              {jugador.rebotes}
-            </Text>
-            <Text style={styles.label}>Rebotes</Text>
-          </View>
+        <Text style={styles.sectionTitle}>Información personal</Text>
+
+        <InfoRow label="Nombre" value={player.nombre} />
+        <InfoRow label="Apellidos" value={player.apellidos} />
+        <InfoRow label="Dorsal" value={player.dorsal} />
+        <InfoRow label="Posición" value={player.posicion} />
+        <InfoRow label="Edad" value={player.edad} suffix=" años" />
+        <InfoRow label="Altura" value={player.altura} suffix=" m" />
+        <InfoRow label="Nacionalidad" value={player.nacionalidad} />
+
+        <Text style={styles.sectionTitle}>Estadísticas</Text>
+
+        <View style={styles.stats}>
+          <StatCard label="Puntos" value={player.puntos} />
+          <StatCard label="Asistencias" value={player.asistencias} />
+          <StatCard label="Rebotes" value={player.rebotes} />
         </View>
 
-        <View style={styles.separador} />
+        <Text style={styles.sectionTitle}>Biografía</Text>
+        <Text style={styles.biography}>
+          {player.biografia || 'Sin biografía disponible.'}
+        </Text>
 
-        <Text style={styles.bio}>
-        {jugador.biografia}
-       </Text>
+    
+<Text style={styles.sectionTitle}>Multimedia</Text>
 
-       <TouchableOpacity
-  style={styles.boton}
+<Pressable
+  style={styles.multimediaButton}
   onPress={() =>
     navigation.navigate('Multimedia', {
-      jugador: jugador
+      jugador: player,
     })
   }
+  accessibilityRole="button"
+  accessibilityLabel="Ver multimedia del jugador"
 >
-       <Text style={styles.textoBoton}>
-        Ver multimedia
-        </Text>
-        </TouchableOpacity>
+  <Text style={styles.multimediaButtonText}>
+    Ver multimedia
+  </Text>
+</Pressable>
+
+<Text style={styles.firebaseId}>
+  ID Firebase: {player.firebaseId}
+</Text>
+
       </View>
+
+      <Modal
+        visible={zoomVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setZoomVisible(false)}
+      >
+        <View style={styles.modalBackground}>
+          <Pressable
+            style={styles.closeButton}
+            onPress={() => setZoomVisible(false)}
+            accessibilityRole="button"
+            accessibilityLabel="Cerrar fotografía ampliada"
+          >
+            <Text style={styles.closeText}>✕</Text>
+          </Pressable>
+
+          <Image
+            source={{ uri: player.foto }}
+            style={styles.zoomImage}
+            resizeMode="contain"
+          />
+
+          <Text style={styles.modalCaption}>{fullName}</Text>
+        </View>
+      </Modal>
+    </ScrollView>
+  );
+}
+
+// Componente reutilizable para mostrar cada dato.
+function InfoRow({ label, value, suffix = '' }) {
+  const hasValue = value !== undefined && value !== null && value !== '';
+
+  return (
+    <View style={styles.infoRow}>
+      <Text style={styles.infoLabel}>{label}</Text>
+      <Text style={styles.infoValue}>
+        {hasValue ? `${value}${suffix}` : '-'}
+      </Text>
     </View>
-    
-    
-    
+  );
+}
+
+// Componente reutilizable para las estadísticas.
+function StatCard({ label, value }) {
+  return (
+    <View style={styles.statCard}>
+      <Text style={styles.statValue}>{value ?? '-'}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: '#F8FAFC',
-    padding: 15,
+    backgroundColor: '#f1f5f9',
   },
-
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#E2E8F0',
-    padding: 20,
-  },
-
-  avatar: {
-    width: 90,
-    height: 90,
-    backgroundColor: '#E2E8F0',
-    borderRadius: 8,
-    alignSelf: 'center',
-    marginBottom: 15,
-  },
-
-  dorsal: {
-    textAlign: 'center',
-    color: '#64748B',
-    fontSize: 12,
-  },
-
-  nombre: {
-    fontSize: 26,
-    fontWeight: 'bold',
-    textAlign: 'center',
-    color: '#0F172A',
-  },
-
-  posicion: {
-    textAlign: 'center',
-    color: '#F97316',
-    marginBottom: 10,
-  },
-
-  separador: {
-    height: 1,
-    backgroundColor: '#E2E8F0',
-    marginVertical: 15,
-  },
-
-  grid: {
-    gap: 10,
-  },
-
-  label: {
-    color: '#64748B',
-    fontSize: 12,
-  },
-
-  valor: {
-    color: '#1E293B',
-    fontWeight: 'bold',
-    fontSize: 16,
-  },
-
-  tituloBloque: {
-    fontWeight: 'bold',
-    color: '#0F172A',
-    marginBottom: 10,
-  },
-
-  estadisticas: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-
-  stat: {
+  content: {
+    padding: 16,
+    paddingBottom: 36,
     alignItems: 'center',
   },
-
-  numero: {
+  card: {
+    width: '100%',
+    maxWidth: 650,
+    backgroundColor: '#ffffff',
+    borderRadius: 16,
+    padding: 20,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: '#e2e8f0',
+  },
+  headerText: {
+    flex: 1,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#10213a',
+  },
+  subtitle: {
+    marginTop: 4,
+    fontSize: 12,
+    color: '#64748b',
+  },
+  dorsalBadge: {
+    backgroundColor: '#ff7417',
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+  },
+  dorsalText: {
+    fontSize: 17,
+    fontWeight: '700',
+    color: '#ffffff',
+  },
+  photo: {
+    width: '100%',
+    height: 260,
+    borderRadius: 12,
+    backgroundColor: '#e2e8f0',
+  },
+  zoomHint: {
+    marginTop: 8,
+    fontSize: 12,
+    textAlign: 'center',
+    color: '#ff7417',
+  },
+  noPhoto: {
+    height: 160,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#f1f5f9',
+    borderRadius: 12,
+  },
+  playerName: {
+    marginTop: 18,
+    fontSize: 25,
+    fontWeight: '700',
+    color: '#10213a',
+    textAlign: 'center',
+  },
+  position: {
+    marginTop: 5,
+    textAlign: 'center',
+    fontSize: 15,
+    color: '#64748b',
+  },
+  sectionTitle: {
+    marginTop: 24,
+    marginBottom: 12,
+    fontSize: 18,
+    fontWeight: '700',
+    color: '#10213a',
+  },
+  infoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'flex-start',
+    paddingVertical: 11,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f1f5f9',
+    gap: 12,
+  },
+  infoLabel: {
+    fontSize: 14,
+    color: '#64748b',
+  },
+  infoValue: {
+    flex: 1,
+    textAlign: 'right',
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#10213a',
+  },
+  stats: {
+    flexDirection: 'row',
+    gap: 10,
+  },
+  statCard: {
+    flex: 1,
+    padding: 12,
+    alignItems: 'center',
+    backgroundColor: '#fff1e6',
+    borderRadius: 12,
+  },
+  statValue: {
+    fontSize: 22,
+    fontWeight: '700',
+    color: '#e96912',
+  },
+  statLabel: {
+    marginTop: 4,
+    fontSize: 12,
+    color: '#64748b',
+  },
+  biography: {
+    fontSize: 14,
+    color: '#475569',
+    lineHeight: 23,
+  },
+  multimediaButton: {
+    backgroundColor: '#ff7417',
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 10,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  multimediaButtonText: {
+    color: '#ffffff',
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  firebaseId: {
+    marginTop: 24,
+    fontSize: 11,
+    color: '#94a3b8',
+  },
+  center: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 24,
+  },
+  message: {
+    marginTop: 12,
+    color: '#64748b',
+    textAlign: 'center',
+  },
+  error: {
+    fontSize: 15,
+    color: '#dc2626',
+    textAlign: 'center',
+  },
+  modalBackground: {
+    flex: 1,
+    backgroundColor: 'rgba(0, 0, 0, 0.94)',
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 16,
+  },
+  closeButton: {
+    position: 'absolute',
+    top: 45,
+    right: 20,
+    zIndex: 2,
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#334155',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  closeText: {
+    color: '#ffffff',
     fontSize: 24,
-    fontWeight: 'bold',
-    color: '#0F172A',
+    fontWeight: '700',
   },
-
-  bio: {
-    color: '#64748B',
-    lineHeight: 22,
+  zoomImage: {
+    width: '100%',
+    height: '75%',
   },
-  boton: {
-  backgroundColor: '#F97316',
-  padding: 10,
-  borderRadius: 8,
-  alignItems: 'center',
-  marginTop: 20,
-},
-
-textoBoton: {
-  color: '#FFFFFF',
-  fontWeight: 'bold',
-},
-
+  modalCaption: {
+    marginTop: 12,
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: '600',
+  },
 });
