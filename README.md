@@ -14,7 +14,7 @@ Este repositorio contiene la entrega del **Producto 3** del equipo **Ctrl-Z** pa
 La aplicación consta de tres pantallas conectadas mediante un *Stack* de navegación:
 
 - **Inicio (listado):** título superior y listado infinito de jugadores mediante `FlatList`, con los datos de la colección `players` de Firestore.
-- **Detalle:** todos los datos del jugador seleccionado; la foto se puede ampliar al pulsarla.
+- **Detalle:**  todos los datos del jugador seleccionado; se muestra al instante y se refresca desde Firestore. La foto se puede ampliar al pulsarla.
 - **Multimedia:** reproductor del vídeo del jugador (URL almacenada en Firebase) con botones de interacción.
 
 La cabecera de navegación muestra el título de cada pantalla, el botón de volver atrás y un botón para regresar al inicio.
@@ -95,11 +95,10 @@ FP067_Ctrl-Z_Producto3/
 ├── app.json                  # Configuración de Expo
 ├── assets/                   # Iconos y splash
 └── src/
-    ├── config/firebase.js    # initializeApp + Firestore
-    ├── services/players.js   # Acceso a datos: getPlayers(), getPlayer(id)
-    ├── screens/              # InicioScreen, DetalleScreen, MultimediaScreen
-    ├── components/           # Componentes reutilizables (PlayerCard, HomeButton…)
-    └── theme.js              # Colores y tipografía
+    ├── config/firebase.js       # initializeApp + Firestore
+    ├── services/players.js      # Acceso a datos: getPlayer(id)
+    ├── components/HomeButton.js # Botón de inicio de la cabecera
+    └── screens/                 # ListadoScreen, DetalleScreen, MultimediaScreen
 ```
 
 ---
@@ -119,18 +118,6 @@ git push -u origin feature/listado   # y abrir la PR hacia develop
 
 Los mensajes de commit y las PR se escriben **en castellano** siguiendo [Conventional Commits](https://www.conventionalcommits.org/es/v1.0.0/):
 `feat(listado): mostrar jugadores con FlatList`, `fix(detalle): …`, `docs: …`, `chore: …`
-
----
-
-## Equipo Ctrl-Z
-
-| Integrante | Responsabilidad |
-|---|---|
-| @androsrivas | Repositorio, configuración inicial y navegación |
-| <Nombre> | Pantalla de inicio (listado) |
-| <Nombre> | Pantalla de detalle |
-| <Nombre> | Pantalla multimedia |
-| <Nombre> | Diseño (mockup y tema) y documentación |
 
 ---
 
