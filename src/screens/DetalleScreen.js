@@ -9,7 +9,7 @@ import {
   Text,
   View,
 } from "react-native";
-
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { getPlayer } from "../services/players";
 
 export default function DetalleScreen({ route, navigation }) {
@@ -22,11 +22,12 @@ export default function DetalleScreen({ route, navigation }) {
     jugadorRecibido?.id;
 
   // Estados de la pantalla.
-  // Si el listado ya nos pasa el jugador, lo mostramos al instante; si solo llega el firebaseId, emepzamos con el spinner
+  // Si el listado ya nos pasa el jugador, lo mostramos al instante; si solo llega el firebaseId, empezamos con el spinner
   const [player, setPlayer] = useState(jugadorRecibido ?? null);
   const [loading, setLoading] = useState(!jugadorRecibido);
   const [error, setError] = useState(null);
   const [zoomVisible, setZoomVisible] = useState(false);
+  const insets = useSafeAreaInsets();
 
   // Consultamos Firebase cuando cambia el jugador.
   useEffect(() => {
@@ -169,7 +170,7 @@ export default function DetalleScreen({ route, navigation }) {
       >
         <View style={styles.modalBackground}>
           <Pressable
-            style={styles.closeButton}
+            style={[styles.closeButton, { top: insets.top + 12 }]}
             onPress={() => setZoomVisible(false)}
             accessibilityRole="button"
             accessibilityLabel="Cerrar fotografía ampliada"
@@ -389,7 +390,6 @@ const styles = StyleSheet.create({
   },
   closeButton: {
     position: "absolute",
-    top: 45,
     right: 20,
     zIndex: 2,
     width: 44,
