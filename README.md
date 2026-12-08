@@ -124,4 +124,4 @@ Los mensajes de commit y las PR se escriben **en castellano** siguiendo [Convent
 ## Entrega
 
 - **Repositorio:** https://github.com/androsrivas/FP067_Ctrl-Z_Producto3
-- **CodeSandbox:** <pendiente>
+- **CodeSandbox:** https://codesandbox.io/p/devbox/github/androsrivas/FP067_Ctrl-Z_Producto3
