@@ -22,8 +22,9 @@ export default function DetalleScreen({ route, navigation }) {
     jugadorRecibido?.id;
 
   // Estados de la pantalla.
-  const [player, setPlayer] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Si el listado ya nos pasa el jugador, lo mostramos al instante; si solo llega el firebaseId, emepzamos con el spinner
+  const [player, setPlayer] = useState(jugadorRecibido ?? null);
+  const [loading, setLoading] = useState(!jugadorRecibido);
   const [error, setError] = useState(null);
   const [zoomVisible, setZoomVisible] = useState(false);
 
@@ -32,9 +33,8 @@ export default function DetalleScreen({ route, navigation }) {
     let active = true;
 
     async function loadPlayer() {
-      setLoading(true);
+      // No vaciamos `player` ni activamos `loading`: si ya hay datos, se siguen mostrando mientras se refrescan desde Firestore.
       setError(null);
-      setPlayer(null);
 
       try {
         const data = await getPlayer(firebaseId);
@@ -70,7 +70,9 @@ export default function DetalleScreen({ route, navigation }) {
     );
   }
 
-  if (error || !player) {
+  if (!player) {
+    // Solo mostramos la pantalla de error si no tenemos nada que enseñar.
+    // Si falla el refresco pero ya hay datos del listado, se mantienen.
     return (
       <View style={styles.center}>
         <Text style={styles.error}>
