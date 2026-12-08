@@ -63,7 +63,7 @@ const renderJugador = ({ item }) => {
       </Text>
 
       <Text style={styles.info}>
-        {item.edad} años · {item.altura}
+        {item.edad} años · {item.altura} m
       </Text>
 
       <TouchableOpacity

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Image,
@@ -8,35 +8,34 @@ import {
   StyleSheet,
   Text,
   View,
-} from 'react-native';
-
-import { getPlayer } from '../services/players';
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { getPlayer } from "../services/players";
 
 export default function DetalleScreen({ route, navigation }) {
-  // Recibimos el identificador desde la navegación.
+  // Recibimos el jugador (o su identificador) desde la navegación.
+  const jugadorRecibido = route?.params?.jugador;
 
-const jugadorRecibido = route?.params?.jugador;
-
-const firebaseId =
-  route?.params?.firebaseId ??
-  jugadorRecibido?.firebaseId ??
-  jugadorRecibido?.id;
-
+  const firebaseId =
+    route?.params?.firebaseId ??
+    jugadorRecibido?.firebaseId ??
+    jugadorRecibido?.id;
 
   // Estados de la pantalla.
-  const [player, setPlayer] = useState(null);
-  const [loading, setLoading] = useState(true);
+  // Si el listado ya nos pasa el jugador, lo mostramos al instante; si solo llega el firebaseId, empezamos con el spinner
+  const [player, setPlayer] = useState(jugadorRecibido ?? null);
+  const [loading, setLoading] = useState(!jugadorRecibido);
   const [error, setError] = useState(null);
   const [zoomVisible, setZoomVisible] = useState(false);
+  const insets = useSafeAreaInsets();
 
   // Consultamos Firebase cuando cambia el jugador.
   useEffect(() => {
     let active = true;
 
     async function loadPlayer() {
-      setLoading(true);
+      // No vaciamos `player` ni activamos `loading`: si ya hay datos, se siguen mostrando mientras se refrescan desde Firestore.
       setError(null);
-      setPlayer(null);
 
       try {
         const data = await getPlayer(firebaseId);
@@ -46,7 +45,7 @@ const firebaseId =
         }
       } catch (err) {
         if (active) {
-          setError(err.message || 'Error al cargar el jugador.');
+          setError(err.message || "Error al cargar el jugador.");
         }
       } finally {
         if (active) {
@@ -72,23 +71,22 @@ const firebaseId =
     );
   }
 
-  if (error || !player) {
+  if (!player) {
+    // Solo mostramos la pantalla de error si no tenemos nada que enseñar.
+    // Si falla el refresco pero ya hay datos del listado, se mantienen.
     return (
       <View style={styles.center}>
         <Text style={styles.error}>
-          {error || 'No se ha encontrado el jugador.'}
+          {error || "No se ha encontrado el jugador."}
         </Text>
       </View>
     );
   }
 
-  const fullName = `${player.nombre || ''} ${player.apellidos || ''}`.trim();
+  const fullName = `${player.nombre || ""} ${player.apellidos || ""}`.trim();
 
   return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-    >
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <View style={styles.card}>
         <View style={styles.header}>
           <View style={styles.headerText}>
@@ -97,7 +95,7 @@ const firebaseId =
           </View>
 
           <View style={styles.dorsalBadge}>
-            <Text style={styles.dorsalText}>#{player.dorsal ?? '-'}</Text>
+            <Text style={styles.dorsalText}>#{player.dorsal ?? "-"}</Text>
           </View>
         </View>
 
@@ -112,9 +110,7 @@ const firebaseId =
               style={styles.photo}
               resizeMode="cover"
             />
-            <Text style={styles.zoomHint}>
-              Pulsa la imagen para ampliarla
-            </Text>
+            <Text style={styles.zoomHint}>Pulsa la imagen para ampliarla</Text>
           </Pressable>
         ) : (
           <View style={styles.noPhoto}>
@@ -123,7 +119,7 @@ const firebaseId =
         )}
 
         <Text style={styles.playerName}>{fullName}</Text>
-        <Text style={styles.position}>{player.posicion || '-'}</Text>
+        <Text style={styles.position}>{player.posicion || "-"}</Text>
 
         <Text style={styles.sectionTitle}>Información personal</Text>
 
@@ -148,28 +144,22 @@ const firebaseId =
           {player.biografia || 'Sin biografía disponible.'}
         </Text>
 
-    
-<Text style={styles.sectionTitle}>Multimedia</Text>
+        <Text style={styles.sectionTitle}>Multimedia</Text>
 
-<Pressable
-  style={styles.multimediaButton}
-  onPress={() =>
-    navigation.navigate('Multimedia', {
-      jugador: player,
-    })
-  }
-  accessibilityRole="button"
-  accessibilityLabel="Ver multimedia del jugador"
->
-  <Text style={styles.multimediaButtonText}>
-    Ver multimedia
-  </Text>
-</Pressable>
-
-<Text style={styles.firebaseId}>
-  ID Firebase: {player.firebaseId}
-</Text>
-
+        <Pressable
+          style={styles.multimediaButton}
+          onPress={() =>
+            navigation.navigate('Multimedia', {
+              jugador: player,
+            })
+          }
+          accessibilityRole="button"
+          accessibilityLabel="Ver multimedia del jugador"
+        >
+          <Text style={styles.multimediaButtonText}>
+            Ver multimedia
+          </Text>
+        </Pressable>
       </View>
 
       <Modal
@@ -180,7 +170,7 @@ const firebaseId =
       >
         <View style={styles.modalBackground}>
           <Pressable
-            style={styles.closeButton}
+            style={[styles.closeButton, { top: insets.top + 12 }]}
             onPress={() => setZoomVisible(false)}
             accessibilityRole="button"
             accessibilityLabel="Cerrar fotografía ampliada"
@@ -203,13 +193,13 @@ const firebaseId =
 
 // Componente reutilizable para mostrar cada dato.
 function InfoRow({ label, value, suffix = '' }) {
-  const hasValue = value !== undefined && value !== null && value !== '';
+  const hasValue = value !== undefined && value !== null && value !== "";
 
   return (
     <View style={styles.infoRow}>
       <Text style={styles.infoLabel}>{label}</Text>
       <Text style={styles.infoValue}>
-        {hasValue ? `${value}${suffix}` : '-'}
+        {hasValue ? `${value}${suffix}` : "-"}
       </Text>
     </View>
   );
@@ -219,7 +209,7 @@ function InfoRow({ label, value, suffix = '' }) {
 function StatCard({ label, value }) {
   return (
     <View style={styles.statCard}>
-      <Text style={styles.statValue}>{value ?? '-'}</Text>
+      <Text style={styles.statValue}>{value ?? "-"}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
@@ -228,206 +218,200 @@ function StatCard({ label, value }) {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#f1f5f9',
+    backgroundColor: "#f1f5f9",
   },
   content: {
     padding: 16,
     paddingBottom: 36,
-    alignItems: 'center',
+    alignItems: "center",
   },
   card: {
-    width: '100%',
+    width: "100%",
     maxWidth: 650,
-    backgroundColor: '#ffffff',
+    backgroundColor: "#ffffff",
     borderRadius: 16,
     padding: 20,
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: "#e2e8f0",
   },
   header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     marginBottom: 20,
     paddingBottom: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#e2e8f0',
+    borderBottomColor: "#e2e8f0",
   },
   headerText: {
     flex: 1,
   },
   title: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#10213a',
+    fontWeight: "700",
+    color: "#10213a",
   },
   subtitle: {
     marginTop: 4,
     fontSize: 12,
-    color: '#64748b',
+    color: "#64748b",
   },
   dorsalBadge: {
-    backgroundColor: '#ff7417',
+    backgroundColor: "#ff7417",
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 9,
   },
   dorsalText: {
     fontSize: 17,
-    fontWeight: '700',
-    color: '#ffffff',
+    fontWeight: "700",
+    color: "#ffffff",
   },
   photo: {
-    width: '100%',
+    width: "100%",
     height: 260,
     borderRadius: 12,
-    backgroundColor: '#e2e8f0',
+    backgroundColor: "#e2e8f0",
   },
   zoomHint: {
     marginTop: 8,
     fontSize: 12,
-    textAlign: 'center',
-    color: '#ff7417',
+    textAlign: "center",
+    color: "#ff7417",
   },
   noPhoto: {
     height: 160,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#f1f5f9',
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#f1f5f9",
     borderRadius: 12,
   },
   playerName: {
     marginTop: 18,
     fontSize: 25,
-    fontWeight: '700',
-    color: '#10213a',
-    textAlign: 'center',
+    fontWeight: "700",
+    color: "#10213a",
+    textAlign: "center",
   },
   position: {
     marginTop: 5,
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: 15,
-    color: '#64748b',
+    color: "#64748b",
   },
   sectionTitle: {
     marginTop: 24,
     marginBottom: 12,
     fontSize: 18,
-    fontWeight: '700',
-    color: '#10213a',
+    fontWeight: "700",
+    color: "#10213a",
   },
   infoRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     paddingVertical: 11,
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f5f9',
+    borderBottomColor: "#f1f5f9",
     gap: 12,
   },
   infoLabel: {
     fontSize: 14,
-    color: '#64748b',
+    color: "#64748b",
   },
   infoValue: {
     flex: 1,
-    textAlign: 'right',
+    textAlign: "right",
     fontSize: 14,
-    fontWeight: '600',
-    color: '#10213a',
+    fontWeight: "600",
+    color: "#10213a",
   },
   stats: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 10,
   },
   statCard: {
     flex: 1,
     padding: 12,
-    alignItems: 'center',
-    backgroundColor: '#fff1e6',
+    alignItems: "center",
+    backgroundColor: "#fff1e6",
     borderRadius: 12,
   },
   statValue: {
     fontSize: 22,
-    fontWeight: '700',
-    color: '#e96912',
+    fontWeight: "700",
+    color: "#e96912",
   },
   statLabel: {
     marginTop: 4,
     fontSize: 12,
-    color: '#64748b',
+    color: "#64748b",
   },
   biography: {
     fontSize: 14,
-    color: '#475569',
+    color: "#475569",
     lineHeight: 23,
   },
   multimediaButton: {
-    backgroundColor: '#ff7417',
+    backgroundColor: "#ff7417",
     paddingVertical: 14,
     paddingHorizontal: 20,
     borderRadius: 10,
-    alignItems: 'center',
+    alignItems: "center",
     marginTop: 8,
   },
   multimediaButtonText: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 15,
-    fontWeight: '700',
-  },
-  firebaseId: {
-    marginTop: 24,
-    fontSize: 11,
-    color: '#94a3b8',
+    fontWeight: "700",
   },
   center: {
     flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
+    alignItems: "center",
+    justifyContent: "center",
     padding: 24,
   },
   message: {
     marginTop: 12,
-    color: '#64748b',
-    textAlign: 'center',
+    color: "#64748b",
+    textAlign: "center",
   },
   error: {
     fontSize: 15,
-    color: '#dc2626',
-    textAlign: 'center',
+    color: "#dc2626",
+    textAlign: "center",
   },
   modalBackground: {
     flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.94)',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "rgba(0, 0, 0, 0.94)",
+    alignItems: "center",
+    justifyContent: "center",
     padding: 16,
   },
   closeButton: {
-    position: 'absolute',
-    top: 45,
+    position: "absolute",
     right: 20,
     zIndex: 2,
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#334155',
-    alignItems: 'center',
-    justifyContent: 'center',
+    backgroundColor: "#334155",
+    alignItems: "center",
+    justifyContent: "center",
   },
   closeText: {
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 24,
-    fontWeight: '700',
+    fontWeight: "700",
   },
   zoomImage: {
-    width: '100%',
-    height: '75%',
+    width: "100%",
+    height: "75%",
   },
   modalCaption: {
     marginTop: 12,
-    color: '#ffffff',
+    color: "#ffffff",
     fontSize: 16,
-    fontWeight: '600',
+    fontWeight: "600",
   },
 });
