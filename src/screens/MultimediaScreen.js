@@ -7,7 +7,7 @@ const ICONOS = {
   retroceder: { ios: 'gobackward.10', android: 'replay_10', web: 'replay_10' },
   reproducir: { ios: 'play.fill', android: 'play_arrow', web: 'play_arrow' },
   pausar: { ios: 'pause.fill', android: 'pause', web: 'pause' },
-  avanzar: { ios: 'goforward.10', android: 'forward_10', web: 'forward_10'  },
+  avanzar: { ios: 'goforward.10', android: 'forward_10', web: 'forward_10' },
   reiniciar: { ios: 'arrow.counterclockwise', android: 'replay', web: 'replay'  },
 };
 
@@ -27,7 +27,9 @@ function BotonControl({ icono, onPress, accessibilityLabel }) {
 export default function MultimediaScreen({ route }) {
   const { jugador } = route.params;
 
-  const player = useVideoPlayer(jugador.videoUrl, (player) => {
+  const videoUrl = jugador?.videoUrl ?? null;
+
+  const player = useVideoPlayer(videoUrl, (player) => {
     player.loop = false;
   });
 
@@ -52,39 +54,49 @@ export default function MultimediaScreen({ route }) {
     >
       <Text style={styles.titulo}>En la cancha</Text>
 
-      <VideoView
-        style={styles.videoContainer}
-        player={player}
-        fullscreenOptions={{ enable: true }}
-        allowsPictureInPicture
-        nativeControls={false}
-      />
+      {videoUrl ? (
+        <>
+          <VideoView
+            style={styles.videoContainer}
+            player={player}
+            fullscreenOptions={{ enable: true }}
+            allowsPictureInPicture
+            nativeControls={false}
+          />
 
-      <View style={styles.controles}>
-        <BotonControl
-          icono={ICONOS.retroceder}
-          onPress={() => player.seekBy(-10)}
-          accessibilityLabel="Retrodecer 10 segundos"
-        />
+          <View style={styles.controles}>
+            <BotonControl
+              icono={ICONOS.retroceder}
+              onPress={() => player.seekBy(-10)}
+              accessibilityLabel="Retroceder 10 segundos"
+            />
 
-        <BotonControl
-          icono={isPlaying ? ICONOS.pausar : ICONOS.reproducir}
-          onPress={alternarReproduccion}
-          accessibilityLabel={isPlaying ? 'Pausar' : 'Reproducir'}
-        />
+            <BotonControl
+              icono={isPlaying ? ICONOS.pausar : ICONOS.reproducir}
+              onPress={alternarReproduccion}
+              accessibilityLabel={isPlaying ? 'Pausar' : 'Reproducir'}
+            />
 
-        <BotonControl
-          icono={ICONOS.avanzar}
-          onPress={() => player.seekBy(10)}
-          accessibilityLabel="Avanzar 10 segundos"
-        />
+            <BotonControl
+              icono={ICONOS.avanzar}
+              onPress={() => player.seekBy(10)}
+              accessibilityLabel="Avanzar 10 segundos"
+            />
 
-        <BotonControl
-          icono={ICONOS.reiniciar}
-          onPress={() => player.replay()}
-          accessibilityLabel="Reiniciar vídeo"
-        />
-      </View>
+            <BotonControl
+              icono={ICONOS.reiniciar}
+              onPress={() => player.replay()}
+              accessibilityLabel="Reiniciar vídeo"
+            />
+          </View>
+        </>
+      ) : (
+        <View style={[styles.videoContainer, styles.sinVideo]}>
+          <Text style={styles.sinVideoTexto}>
+            Este jugador todavía no tiene vídeo.
+          </Text>
+        </View>
+      )}
 
       <Text style={styles.nombre}>{jugador.nombre}</Text>
 
@@ -131,15 +143,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  icono: {
-    color: '#FFFFFF',
-    fontSize: 28,
-    fontWeight: 'bold',
+  botonPulsado: {
+    opacity: 0.7,
   },
-  etiqueta: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: 'bold',
+  sinVideo: {
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  sinVideoTexto: {
+    color: '#CBD5E1',
+    fontSize: 15,
   },
   nombre: {
     fontSize: 20,
